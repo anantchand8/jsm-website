@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://jansangharshmorcha.vercel.app/sitemap.xml
