@@ -50,3 +50,11 @@ assets/                logo files for downloads or later use
 robots.txt             lets search engines index the site
 
 Fonts load from Google Fonts (Anek Devanagari, free licence).
+
+
+GALLERY PHOTOS — तस्वीरें जोड़ना
+1. Put the photo in assets/gallery/  (JPG, about 1200 px wide, under 300 KB), e.g. assets/gallery/guest-teachers.jpg
+2. In index.html find "const GAL = [". Each line is one tile:
+   ["", "21 दिसंबर 2026", "21 Dec 2026", "Hindi heading", "English heading", "Hindi text", "English text"]
+3. Write the file name in the first quotes:  ["gallery/guest-teachers.jpg", "21 दिसंबर 2026", ...]
+4. To add a new event, copy a line and change it. Tiles show 8 per page; new pages appear on their own.

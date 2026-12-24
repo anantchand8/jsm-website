@@ -54,6 +54,7 @@ nav{display:flex;gap:4px;margin-left:auto}nav a{padding:10px 12px;border-radius:
       <a href="#about"><span class="hi">परिचय</span><span class="en">About</span></a>
       <a href="#gas"><span class="hi">गैस कांड</span><span class="en">Gas case</span></a>
       <a href="#campaigns"><span class="hi">अभियान</span><span class="en">Campaigns</span></a>
+      <a href="#gallery"><span class="hi">तस्वीरें</span><span class="en">Photos</span></a>
       <a href="#story"><span class="hi">सफ़र</span><span class="en">Story</span></a>
       <a href="#leadership"><span class="hi">नेतृत्व</span><span class="en">Leadership</span></a>
       <a href="#news"><span class="hi">समाचार</span><span class="en">News</span></a>
@@ -201,6 +202,31 @@ select,input,textarea{font-family:inherit;font-size:16px;color:var(--ink);backgr
       <select id="fStatus" aria-label="Status"></select>
     </div>
     <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<style>
+.gal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.ph{aspect-ratio:4/3;background:var(--bg2);display:grid;place-items:center;color:var(--soft);position:relative}
+.ph img{width:100%;height:100%;object-fit:cover}
+.ph .ic{display:grid;justify-items:center;gap:6px;font-size:14px}
+.tile .tx{padding:14px 16px 18px;display:grid;gap:6px}
+.tile .dt{font-size:14px;color:var(--geru);font-weight:700}
+.tile h3{font-size:19px}.tile p{font-size:15px;line-height:1.45;color:var(--soft)}
+.pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin-top:26px}
+.pager button{min-width:48px;min-height:48px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font-family:inherit;font-weight:700;font-size:16px;cursor:pointer;padding:0 16px}
+.pager button[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pager button:disabled{opacity:.4;cursor:default}
+@media(max-width:1000px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.gal{gap:10px}.tile .tx{padding:12px}.tile h3{font-size:17px}}
+</style>
+<section id="gallery" aria-labelledby="gal-h">
+  <div class="wrap">
+    <h2 id="gal-h"><span class="hi">तस्वीरों में संघर्ष</span><span class="en">The struggle in pictures</span></h2>
+    <p class="lead"><span class="hi">मोर्चा के अहम पल: कब, कहाँ और क्या हुआ।</span><span class="en">Key moments of the Morcha: when, where and what happened.</span></p>
+    <div class="gal" id="gal"></div>
+    <nav class="pager" id="pager" aria-label="Gallery pages"></nav>
   </div>
 </section>
 
@@ -437,6 +463,41 @@ function grid(){
 }
 fArea.addEventListener("change", grid); fStatus.addEventListener("change", grid);
 
+/* gallery: add a photo by putting it in assets/gallery/ and writing its file name as the first item, e.g. "gallery/guest-teachers.jpg" */
+const GAL = [
+  ["", "21 दिसंबर 2026", "21 Dec 2026", "अतिथि शिक्षकों की जीत", "Guest teachers win", "मोर्चा की लंबी पैरवी के बाद शासनादेश जारी: मानदेय ₹25,000 से बढ़कर ₹35,000।", "After the Morcha's long campaign, a government order raised the honorarium from ₹25,000 to ₹35,000."],
+  ["", "22 दिसंबर 2026", "22 Dec 2026", "पत्रकार-वार्ता, विकासनगर", "Press conference, Vikasnagar", "नेगी जी बोले: शिक्षकों को वाजिब हक़ दिलाने की लड़ाई जारी रहेगी।", "Negi said the fight for teachers' rightful dues will go on."],
+  ["", "", "", "गैस कांड: जेल से लौटने पर स्वागत", "Gas case: welcome after jail", "मुआवज़े की लड़ाई में जेल गए नेगी जी का हज़ारों लोगों ने स्वागत किया।", "Thousands welcomed Negi, jailed in the fight for compensation."],
+  ["", "अक्टूबर 2026", "Oct 2026", "UPCL समान वेतन आदेश", "UPCL equal-pay order", "UPNL कर्मियों के समान वेतन का आदेश जारी, मोर्चा ने स्वागत किया।", "An equal-pay order for UPNL staff was issued; the Morcha welcomed it."],
+  ["", "अगस्त 2026", "Aug 2026", "प्रधानमंत्री आवास योजना: तहसील घेराव", "PM housing scheme: tehsil gherao", "चयन सूची में अनियमितताओं के विरोध में घेराव; ज़िलाधिकारी के नाम ज्ञापन एसडीएम को सौंपा।", "Gherao over irregularities in the selection list; memorandum to the DM handed to the SDM."],
+  ["", "अगस्त 2026", "Aug 2026", "शक्ति नहर और UPNL समान वेतन", "Shakti Canal and UPNL equal pay", "पत्रकार-वार्ता के बाद प्रमुख सचिव ने MD स्तर पर वार्ता का निर्देश दिया।", "After a press conference, the Principal Secretary directed talks at MD level."],
+  ["", "2026", "2026", "पूर्व सैनिकों के साथ, डाकपत्थर", "With ex-servicemen, Dakpathar", "समान कार्य-समान वेतन की माँग को मोर्चा ने अपनी लड़ाई बनाया।", "The Morcha took up the demand for equal pay for equal work."],
+  ["", "2026", "2026", "आंगनबाड़ी कार्यकर्ताओं ने किया अभिनंदन", "Anganwadi workers' thanks", "कई महीनों का बकाया मानदेय मिलने पर कार्यकर्ताओं ने नेगी जी का अभिनंदन किया।", "Workers thanked Negi after months of unpaid honorarium were cleared."],
+  ["", "2026", "2026", "उप ज़िला चिकित्सालय के लिए घेराव", "Gherao for the sub-district hospital", "विकासनगर अस्पताल में कार्डियोलॉजिस्ट और न्यूरोलॉजिस्ट की तैनाती की माँग।", "Demand for a cardiologist and neurologist at Vikasnagar hospital."],
+  ["", "मई 2026", "May 2026", "RTE के लिए तहसील घेराव", "Tehsil gherao for RTE", "RTE को कक्षा 12 तक बढ़ाने और निजी स्कूल कोटा की माँग।", "Demand to extend RTE to Class XII and for the private-school quota."],
+  ["", "2026", "2026", "सहकारी बैंक भर्ती: तहसील घेराव", "Cooperative bank recruitment gherao", "भर्ती में अनियमितताओं पर कार्रवाई की माँग, राज्यपाल के नाम ज्ञापन।", "Demand for action on recruitment irregularities; memorandum to the Governor."],
+  ["", "2026", "2026", "कानून व्यवस्था पर तहसील घेराव", "Gherao on law and order", "प्रदेश की कानून व्यवस्था पर मुख्यमंत्री के नाम ज्ञापन एसडीएम को सौंपा।", "Memorandum to the CM on law and order, handed to the SDM."],
+  ["", "", "", "मिनिस्ट्रियल कर्मचारियों ने किया अभिनंदन", "Ministerial staff's thanks", "दुर्गम क्षेत्र का लाभ मिलने पर सिंचाई विभाग के कर्मचारियों ने अभिनंदन किया।", "Irrigation department staff thanked the Morcha for the remote-area benefit."],
+  ["", "2016", "2016", "दिव्यांग पेंशन ₹2,000", "Disability pension ₹2,000", "मोर्चा की माँग के बाद पेंशन ₹800 से बढ़कर ₹2,000।", "Pension raised from ₹800 to ₹2,000 after the Morcha's demand."],
+  ["", "सितंबर 2014", "Sep 2014", "बिजली बिल में फिक्स चार्ज का विरोध", "Protest against fixed power charges", "विकासनगर में UPCL के फिक्स चार्ज के ख़िलाफ़ प्रदर्शन।", "Protest in Vikasnagar against UPCL's fixed charges."],
+  ["", "दिसंबर 2014", "Dec 2014", "सभावाला विद्यालय के लिए ज्ञापन", "Memorandum for Sabhawala school", "विद्यालय के उच्चीकरण के लिए एसडीएम के माध्यम से मुख्यमंत्री को ज्ञापन।", "Memorandum to the CM via the SDM to upgrade the school."]
+];
+const PER = 8;
+let galPage = 0;
+const camIcon = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function gallery(focus){
+  const pages = Math.ceil(GAL.length / PER);
+  galPage = Math.max(0, Math.min(galPage, pages - 1));
+  document.getElementById("gal").innerHTML = GAL.slice(galPage * PER, galPage * PER + PER).map(g => `<article class="tile"><div class="ph">${g[0] ? `<img src="assets/${esc(g[0])}" alt="${esc(g[3])}" loading="lazy">` : `<span class="ic">${camIcon}${B("फ़ोटो जल्द", "Photo coming")}</span>`}</div><div class="tx">${g[1] ? `<span class="dt">${B(g[1], g[2])}</span>` : ""}<h3>${B(g[3], g[4])}</h3><p>${B(g[5], g[6])}</p></div></article>`).join("");
+  const en = document.body.classList.contains("en");
+  let h = `<button type="button" data-p="${galPage - 1}" ${galPage === 0 ? "disabled" : ""}>${en ? "← Previous" : "← पिछला"}</button>`;
+  for (let i = 0; i < pages; i++) h += `<button type="button" data-p="${i}" ${i === galPage ? 'aria-current="page"' : ""} aria-label="${en ? "Page" : "पेज"} ${i + 1}">${i + 1}</button>`;
+  h += `<button type="button" data-p="${galPage + 1}" ${galPage === pages - 1 ? "disabled" : ""}>${en ? "Next →" : "अगला →"}</button>`;
+  document.getElementById("pager").innerHTML = h;
+  if (focus) document.getElementById("gallery").scrollIntoView({ block: "start" });
+}
+document.getElementById("pager").addEventListener("click", e => { const b = e.target.closest("button"); if (!b || b.disabled) return; galPage = +b.dataset.p; gallery(true); });
+
 const TL = [["2014","सभावाला विद्यालय","Sabhawala school","विद्यालय उच्चीकरण के लिए पहला दर्ज ज्ञापन।","First documented memorandum, to upgrade the school."],["2015","SADA और खाद्य सुरक्षा","SADA and food security","निर्माण प्रतिबंधों का विरोध, खाद्य सुरक्षा पदयात्रा, सिडकुल भूमि पर जाँच की माँग।","Protest against building curbs, a food-security march, an inquiry demanded into SIDCUL land."],["2016","दिव्यांग पेंशन","Disability pension","माँग के बाद पेंशन ₹800 से ₹2,000।","Pension raised from ₹800 to ₹2,000 after the demand."],["2018–20","RTI से जाँच","Inquiries through RTI","खनन RTI और UJVNL नियुक्तियों पर जाँच के निर्देश।","Inquiries directed on quarrying and UJVNL appointments."],["2021–23","राज्य के मुद्दे","State issues","आंदोलनकारी आरक्षण पर CM से भेंट; 26 थानों के उन्नयन का प्रस्ताव।","Met the CM on agitator reservation; a proposal to upgrade 26 police stations."],["2026","समान वेतन और अतिथि शिक्षक","Equal pay and guest teachers","UPCL का समान वेतन आदेश; 21 दिसंबर को अतिथि शिक्षकों का मानदेय ₹35,000।","UPCL's equal-pay order; on 21 December guest teachers' pay rose to ₹35,000."]];
 document.getElementById("tl").innerHTML = TL.map(t => `<div><b>${t[0]}</b><h4>${B(t[1], t[2])}</h4><p>${B(t[3], t[4])}</p></div>`).join("");
 
@@ -488,7 +549,7 @@ function setLang(en){
   langBtn.textContent = en ? "हिं" : "EN";
   langBtn.setAttribute("aria-pressed", en);
   try { localStorage.setItem("jsm-lang", en ? "en" : "hi"); } catch (e) {}
-  opts(); grid();
+  opts(); grid(); gallery();
 }
 langBtn.addEventListener("click", () => setLang(!document.body.classList.contains("en")));
 let saved = null; try { saved = localStorage.getItem("jsm-lang"); } catch (e) {}
