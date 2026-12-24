@@ -135,7 +135,9 @@ for (const f of [$("fReport"), $("fJoin")]) {
   });
 }
 
-/* ---------- "मोर्चा मित्र" robot: hello after 5 s, then today's news ---------- */
+/* ---------- "मोर्चा मित्र" mascot ----------
+   Rises from the bottom after 5 s and says hi, then shows the latest news.
+   Click: "जन संघर्ष मोर्चा ज़िंदाबाद!". Pick up and drop: says it, falls, lands and flexes. */
 function botPick(){
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const items = [
@@ -144,28 +146,115 @@ function botPick(){
   ].sort(byDate);
   const fresh = items.filter(i => (today - new Date(i.date + "T00:00:00")) / 864e5 <= 45);
   if (fresh.length) return { ...fresh[0], label: ["आज की ख़बर", "Today's news"] };
-  const wins = items.filter(i => i.win);
-  const pool = wins.length ? wins : items;
+  const wins = items.filter(i => i.win), pool = wins.length ? wins : items;
   return { ...pool[Math.floor(Math.random() * pool.length)], label: ["मोर्चा की जीत", "A Morcha win"] };
 }
 const bot = $("bot");
 if (bot) {
+  const face = $("botFace"), bubble = $("botSay");
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let closed = false; try { closed = sessionStorage.getItem("jsm-bot") === "closed"; } catch (e) {}
-  const bubble = $("botSay"), wait = ms => new Promise(r => setTimeout(r, ms));
-  const say = html => { bubble.classList.remove("show"); return wait(250).then(() => { bubble.innerHTML = html; bubble.classList.add("show"); }); };
-  $("botClose").addEventListener("click", () => { bot.classList.remove("in"); try { sessionStorage.setItem("jsm-bot", "closed"); } catch (e) {} });
-  $("botFace").addEventListener("click", () => bubble.classList.toggle("show"));
+  let sayTimer, busy = false;
+  const flash = (cls, ms) => { bot.classList.add(cls); setTimeout(() => bot.classList.remove(cls), ms); };
+  function say(html, ms){
+    clearTimeout(sayTimer);
+    bubble.classList.remove("show");
+    setTimeout(() => { bubble.innerHTML = html; bubble.classList.add("show"); }, 180);
+    if (ms) sayTimer = setTimeout(() => bubble.classList.remove("show"), ms + 180);
+  }
+  function speak(text){
+    try {
+      if (!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "hi-IN"; u.rate = 1; u.pitch = 1.25;
+      const v = speechSynthesis.getVoices().find(x => /hi[-_]IN/i.test(x.lang));
+      if (v) u.voice = v;
+      speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+  const ZIND = () => { say(`<b class="big">${B("जन संघर्ष मोर्चा ज़िंदाबाद!", "Jan Sangharsh Morcha Zindabad!")}</b>`, 2600); speak("जन संघर्ष मोर्चा ज़िंदाबाद!"); flash("happy", 1600); };
+
+  /* blinking and little expressions */
+  (function life(){
+    if (still) return;
+    setTimeout(() => {
+      const r = Math.random();
+      if (busy) {} else if (r < .62) flash("blink", 140);
+      else if (r < .78) { flash("blink", 130); setTimeout(() => flash("blink", 130), 260); }
+      else if (r < .9) flash("wink", 380);
+      else flash("happy", 1400);
+      life();
+    }, 2200 + Math.random() * 2600);
+  })();
+
+  /* arrival */
+  $("botClose").addEventListener("click", e => { e.stopPropagation(); bot.classList.remove("in"); bubble.classList.remove("show"); try { sessionStorage.setItem("jsm-bot", "closed"); } catch (e2) {} });
   if (!closed) (async () => {
     await wait(5000);
     bot.classList.add("in");
-    await wait(600);
-    await say(`<b>${B("नमस्ते!", "Hello!")}</b> ${B("मैं मोर्चा मित्र हूँ।", "I'm Morcha Mitra.")}`);
-    await wait(2000);
-    bubble.classList.remove("show");
-    await wait(600);
+    await wait(750);
+    flash("happy", 1500);
+    say(`<b class="big">${B("हाय!", "Hi!")}</b> ${B("मैं मोर्चा मित्र हूँ।", "I'm Morcha Mitra.")}`, 2000);
+    await wait(2600);
     const n = botPick();
-    await say(`<span class="lbl">${B(...n.label)}</span><span class="nw">${B(esc(n.hi), esc(n.en))}</span><a href="${esc(n.href)}"${n.ext ? ' target="_blank" rel="noopener"' : ""}>${B("पूरी ख़बर पढ़ें →", "Read more →")}</a>`);
+    say(`<span class="lbl">${B(...n.label)}</span><span class="nw">${B(esc(n.hi), esc(n.en))}</span><a href="${esc(n.href)}"${n.ext ? ' target="_blank" rel="noopener"' : ""}>${B("पूरी ख़बर पढ़ें →", "Read more →")}</a>`, 0);
   })();
+
+  /* click, pick up, drop */
+  let down = null, dragging = false, offX = 0, offY = 0;
+  const side = () => bot.classList.toggle("lefty", bot.getBoundingClientRect().left + 56 < innerWidth / 2);
+  face.addEventListener("pointerdown", e => {
+    if (e.button !== 0) return;
+    down = { x: e.clientX, y: e.clientY };
+    const r = bot.getBoundingClientRect(); offX = e.clientX - r.left; offY = e.clientY - r.top;
+    face.setPointerCapture(e.pointerId);
+  });
+  face.addEventListener("pointermove", e => {
+    if (!down) return;
+    if (!dragging && Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) {
+      dragging = true; busy = true;
+      const r = bot.getBoundingClientRect();
+      bot.classList.add("free", "carry"); bot.classList.remove("idle", "flex", "falling");
+      Object.assign(bot.style, { left: r.left + "px", top: r.top + "px", right: "auto", bottom: "auto", transform: "none" });
+      ZIND();
+    }
+    if (dragging) {
+      const x = Math.max(0, Math.min(innerWidth - bot.offsetWidth, e.clientX - offX));
+      const y = Math.max(0, Math.min(innerHeight - bot.offsetHeight, e.clientY - offY));
+      bot.style.left = x + "px"; bot.style.top = y + "px"; side();
+    }
+  });
+  const release = () => {
+    if (!down) return;
+    const was = dragging; down = null; dragging = false;
+    if (!was) { flash("jump", 500); ZIND(); return; }
+    bot.classList.remove("carry");
+    const ground = innerHeight - bot.offsetHeight - 14;
+    void bot.offsetWidth;
+    bot.classList.remove("free"); bot.classList.add("falling");
+    bot.style.top = ground + "px";
+    setTimeout(() => {
+      bot.classList.remove("falling"); bot.classList.add("free");
+      flash("land", 330);
+      setTimeout(() => {
+        bot.classList.add("flex");
+        say(`<b class="big">💪 ${B("दम है!", "Strong!")}</b>`, 1800);
+        setTimeout(() => { bot.classList.remove("flex"); bot.classList.add("idle"); busy = false; }, 2200);
+      }, 330);
+    }, 560);
+  };
+  face.addEventListener("pointerup", release);
+  face.addEventListener("pointercancel", release);
+  face.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flash("jump", 500); ZIND(); } });
+  addEventListener("resize", () => { if (bot.style.top) { bot.style.top = Math.min(parseFloat(bot.style.top), innerHeight - bot.offsetHeight - 14) + "px"; bot.style.left = Math.min(parseFloat(bot.style.left), innerWidth - bot.offsetWidth) + "px"; } });
+}
+
+/* gentle reveal of sections on scroll */
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+  const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add("seen"); io.unobserve(x.target); } }), { threshold: .12 });
+  document.querySelectorAll("main section:not(:first-child) .wrap").forEach(el => { el.classList.add("reveal"); io.observe(el); });
 }
 
 /* ---------- theme ---------- */
